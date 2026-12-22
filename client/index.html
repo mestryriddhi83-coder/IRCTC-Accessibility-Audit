@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Train Search</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #fde7f0; margin: 0; padding: 15px; box-sizing: border-box; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    main { width: 100%; max-width: 400px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h1 { color: #c2185b; text-align: center; margin-top: 0; }
+    label { display: block; margin: 15px 0 5px; font-weight: bold; color: #222; }
+    select, input, button { width: 100%; padding: 11px; font-size: 16px; box-sizing: border-box; border-radius: 8px; border: 1px solid #777; }
+    button { margin-top: 20px; background: #c2185b; color: white; border: none; font-weight: bold; cursor: pointer; }
+    button:hover { background: #a0134b; }
+    :focus-visible { outline: 3px solid #4a148c; outline-offset: 2px; }
+    #result:not(:empty) { background: #fff0f6; color: #4a0e2a; border-left: 5px solid #c2185b; padding: 12px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Train Search</h1>
+    <form id="form">
+      <label for="from">From</label>
+      <select id="from" required>
+        <option value="">Select station</option>
+        <option value="RN">Ratnagiri</option>
+        <option value="PNVL">Panvel</option>
+        <option value="PUNE">Pune</option>
+        <option value="STR">Satara</option>
+      </select>
+
+      <label for="to">To</label>
+      <select id="to" required>
+        <option value="">Select station</option>
+        <option value="RN">Ratnagiri</option>
+        <option value="PNVL">Panvel</option>
+        <option value="PUNE">Pune</option>
+        <option value="STR">Satara</option>
+      </select>
+
+      <label for="date">Date</label>
+      <input type="date" id="date" required>
+
+      <button>Search</button>
+    </form>
+    <p id="result" role="status"></p>
+  </main>
+
+  <script>
+    const form = document.getElementById("form");
+    const result = document.getElementById("result");
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById("date").min = now.toISOString().slice(0, 10);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const from = document.getElementById("from").value;
+      const to = document.getElementById("to").value;
+
+      const response = await fetch(`/api/trains?from=${from}&to=${to}`);
+      const trains = await response.json();
+
+      if (trains.length === 0) {
+        result.textContent = "No trains found";
+      } else {
+        result.textContent = `${trains[0].name}, departs ${trains[0].departs}`;
+      }
+    });
+  </script>
+</body>
+</html>
